@@ -632,8 +632,8 @@ body {
 }
 
 .tag-top-logo {
-  max-height: clamp(14px, 12cqb, 34px);
-  max-width: 55%;
+  max-height: clamp(22px, 19.5cqb, 56px);
+  max-width: 82%;
   object-fit: contain;
   display: block;
 }
@@ -827,8 +827,8 @@ body {
 
 .price-tag-card.no-image:not(.poster-style) .tag-top-logo,
 .price-tag-card.tag-centered .tag-top-logo {
-  max-height: clamp(18px, 14cqb, 42px) !important;
-  max-width: 65% !important;
+  max-height: clamp(28px, 22cqb, 68px) !important;
+  max-width: 86% !important;
 }
 
 .price-tag-card.no-image:not(.poster-style) .tag-mrp-row,
@@ -1003,8 +1003,8 @@ body {
 }
 
 .price-tag-card.poster-style .poster-top-logo {
-  max-height: clamp(18px, 14cqb, 56px);
-  max-width: 68%;
+  max-height: clamp(28px, 21.5cqb, 90px);
+  max-width: 88%;
   object-fit: contain;
   display: block;
 }
@@ -1184,8 +1184,8 @@ body {
 }
 
 .price-tag-card.poster-style.poster-centered .poster-top-logo {
-  max-height: clamp(24px, 16cqb, 72px);
-  max-width: 65%;
+  max-height: clamp(36px, 24cqb, 112px);
+  max-width: 86%;
   object-fit: contain;
   display: block;
 }
@@ -1767,8 +1767,9 @@ body {
   }
 
   html, body {
-    width: 210mm;
-    height: 297mm;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
     background: #ffffff !important;
     color: #000000 !important;
     padding: 0 !important;
@@ -1783,7 +1784,9 @@ body {
   .view-tabs,
   .status-banner,
   .sheet-viewport-controls,
-  .modal-overlay {
+  .modal-overlay,
+  #tab-editor,
+  #tab-designer {
     display: none !important;
   }
 
@@ -1948,23 +1951,20 @@ body {
     align-items: center !important;
     justify-content: center !important;
     flex-shrink: 0 !important;
-    margin-bottom: 0.8mm !important;
+    margin-bottom: 0.5mm !important;
   }
 
   .tag-top-logo {
-    max-height: 7.5mm !important;
-    max-width: 54% !important;
+    max-height: clamp(8.5mm, 19.5cqb, 48mm) !important;
+    max-width: 82% !important;
+    width: auto !important;
+    height: auto !important;
     object-fit: contain !important;
     background-color: #ffffff !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     border-radius: 0.8mm !important;
     display: block !important;
-  }
-
-  .has-badges .tag-top-logo {
-    max-height: 6mm !important;
-    max-width: 46% !important;
   }
 
   .mrp-text-nobadge,
@@ -2002,59 +2002,75 @@ body {
     text-decoration: inherit !important;
   }
 
-  .tag-bg-layer {
-    z-index: -1 !important;
-  }
-
-  .tag-bg-img {
-    object-fit: cover !important;
-    width: 100% !important;
-    height: 100% !important;
-  }
-
   .tag-content-layer {
-    padding: 1.5% 2.5% !important;
+    padding: 2.5% 3% 2% 3% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    height: 100% !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
 
   .tag-content-layer.no-badges {
-    padding: 1% 2.5% !important;
+    padding: 2.5% 3% 2% 3% !important;
+  }
+
+  .tag-mrp-row {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
   }
 
   .tag-title-row {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    flex: 1 1 50% !important;
-    margin: 0 !important;
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    margin: 0 0 0.5mm 0 !important;
+    padding: 0 2px !important;
+    max-height: none !important;
     overflow: hidden !important;
   }
 
-  .no-badges .tag-title-row {
-    flex: 1 1 50% !important;
-  }
-
   .tag-title-text {
-    font-family: 'Impact', 'Arial Black', sans-serif !important;
+    font-family: var(--font-tag-heading), 'Inter', sans-serif !important;
     font-weight: 900 !important;
     color: #000000 !important;
-    paint-order: stroke fill !important;
-    /* Crisp white outline */
-    -webkit-text-stroke: 0.8pt #ffffff !important;
-    text-shadow: 0 0 1pt #ffffff !important;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
     display: -webkit-box !important;
     -webkit-line-clamp: 2 !important;
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
     word-break: break-word !important;
-    hyphens: auto !important;
-    font-size: calc(21pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important;
-    line-height: 0.90 !important;
-    letter-spacing: -0.5pt !important;
     text-align: center !important;
+    line-height: 1.05 !important;
+    font-size: calc(clamp(7pt, min(5.4cqi, 8.8cqb), 48pt) * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important;
   }
 
-  .no-badges .tag-title-text {
-    font-size: calc(26pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important;
+  .tag-image-middle {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    padding: 1% 2% !important;
+    box-sizing: border-box !important;
+  }
+
+  .tag-product-img {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+    display: block !important;
   }
 
   .tag-price-row {
@@ -2063,32 +2079,25 @@ body {
     display: flex !important;
     justify-content: center !important;
     align-items: center !important;
-    padding: 0 2pt !important;
+    padding: 0 2pt 0.5mm 2pt !important;
     box-sizing: border-box !important;
-    flex: 1 1 50% !important;
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+    margin-top: auto !important;
   }
 
-  .no-badges .tag-price-row {
-    flex: 1 1 50% !important;
-  }
-
-  .tag-price-text {
-    font-family: 'Impact', 'Arial Black', sans-serif !important;
-    font-weight: 900 !important;
+  .tag-price-yellow-box {
+    background-color: #ffff00 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
     color: #000000 !important;
-    paint-order: stroke fill !important;
-    /* Crisp white outline */
-    -webkit-text-stroke: 0.9pt #ffffff !important;
-    text-shadow: 0 0 1pt #ffffff !important;
-    font-size: calc(23pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
-    line-height: 0.85 !important;
-    letter-spacing: -0.6pt !important;
-    white-space: nowrap !important;
-    max-width: 100% !important;
+    font-size: calc(clamp(11pt, min(10.5cqi, 15cqb), 64pt) * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
   }
 
-  .no-badges .tag-price-text {
-    font-size: calc(29pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
+  .tag-unit-text {
+    font-size: calc(clamp(8pt, min(8.2cqi, 12cqb), 44pt) * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
+    margin-left: 3px !important;
+    color: #000000 !important;
   }
 
   /* Centered 9+ Shelf Tags & Posters in Print */
@@ -2122,6 +2131,12 @@ body {
     margin-bottom: 0 !important;
   }
 
+  .price-tag-card.no-image:not(.poster-style) .tag-top-logo,
+  .price-tag-card.tag-centered .tag-top-logo {
+    max-height: clamp(10mm, 22cqb, 52mm) !important;
+    max-width: 86% !important;
+  }
+
   .price-tag-card.no-image:not(.poster-style) .tag-mrp-row,
   .price-tag-card.tag-centered .tag-mrp-row {
     flex: 0 0 auto !important;
@@ -2132,7 +2147,14 @@ body {
   .price-tag-card.tag-centered .tag-title-row {
     flex: 0 0 auto !important;
     margin: 0 !important;
+    max-height: none !important;
     width: 100% !important;
+  }
+
+  .price-tag-card.no-image:not(.poster-style) .tag-title-text,
+  .price-tag-card.tag-centered .tag-title-text {
+    font-size: calc(clamp(8.5pt, min(6.6cqi, 10.5cqb), 54pt) * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important;
+    line-height: 1.08 !important;
   }
 
   .price-tag-card.no-image:not(.poster-style) .tag-price-row,
@@ -2148,105 +2170,33 @@ body {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     color: #000000 !important;
+    font-size: calc(clamp(13pt, min(12.5cqi, 18cqb), 72pt) * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
   }
 
-  /* 4x5 & 5x4 Grid Print Sizing (Guarantees all 20 tags fit on 1 single sheet) */
-  .grid-4x5 .tag-title-text, .grid-5x4 .tag-title-text {
-    font-size: calc(15pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important;
-  }
-  .grid-4x5 .no-badges .tag-title-text, .grid-5x4 .no-badges .tag-title-text {
-    font-size: calc(18pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important;
-  }
-  .grid-4x5 .tag-price-text, .grid-5x4 .tag-price-text {
-    font-size: calc(18pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
-  }
-  .grid-4x5 .no-badges .tag-price-text, .grid-5x4 .no-badges .tag-price-text {
-    font-size: calc(21pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
-  }
-
-  /* 4x4 Grid Print Sizing (Guarantees all 4 rows fit on 1 single sheet) */
-  .grid-4x4 .tag-title-text {
-    font-size: calc(19pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important;
-  }
-  .grid-4x4 .no-badges .tag-title-text {
-    font-size: calc(22pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important;
-  }
-  .grid-4x4 .tag-price-text {
-    font-size: calc(21pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
-  }
-  .grid-4x4 .no-badges .tag-price-text {
-    font-size: calc(25pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
-  }
-
-  /* 4x3 Grid Print Sizing */
-  .grid-4x3 .tag-title-text {
-    font-size: calc(22pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important;
-  }
-  .grid-4x3 .no-badges .tag-title-text {
-    font-size: calc(26pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important;
-  }
-  .grid-4x3 .tag-price-text {
-    font-size: calc(25pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
-  }
-  .grid-4x3 .no-badges .tag-price-text {
-    font-size: calc(30pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
-  }
-
-  .grid-3x4 .tag-title-text {
-    font-size: calc(26pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important;
-  }
-  .grid-3x4 .tag-price-text {
-    font-size: calc(32pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
+  .price-tag-card.no-image:not(.poster-style) .tag-unit-text,
+  .price-tag-card.tag-centered .tag-unit-text {
+    font-size: calc(clamp(9.5pt, min(9.5cqi, 14cqb), 52pt) * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
   }
 
   /* 1-Column Print Grids */
   .a4-grid.grid-1x4 {
     grid-template-columns: 1fr !important;
-    grid-template-rows: repeat(4, 1fr) !important;
-  }
-  .grid-1x4 .tag-title-text {
-    font-size: calc(34pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important;
-  }
-  .grid-1x4 .tag-price-text {
-    font-size: calc(44pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
+    grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
   }
 
   .a4-grid.grid-1x3 {
     grid-template-columns: 1fr !important;
-    grid-template-rows: repeat(3, 1fr) !important;
-  }
-  .grid-1x3 .tag-title-text {
-    font-size: calc(42pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important;
-  }
-  .grid-1x3 .tag-price-text {
-    font-size: calc(56pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
+    grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
   }
 
   .a4-grid.grid-1x2 {
     grid-template-columns: 1fr !important;
-    grid-template-rows: repeat(2, 1fr) !important;
-  }
-  .grid-1x2 .tag-title-text {
-    font-size: calc(54pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important;
-  }
-  .grid-1x2 .tag-price-text {
-    font-size: calc(72pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
   }
 
   .a4-grid.grid-1x1 {
     grid-template-columns: 1fr !important;
     grid-template-rows: 1fr !important;
-  }
-  .grid-1x1 .tag-title-text {
-    font-size: calc(72pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important;
-  }
-  .grid-1x1 .tag-price-text {
-    font-size: calc(96pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important;
-  }
-
-  .tag-unit-text {
-    font-size: 0.65em !important;
-    margin-left: 2pt !important;
   }
 
   /* Landscape Poster Print Engine */
@@ -2272,7 +2222,10 @@ body {
   .price-tag-card.poster-style .poster-img {
     max-width: 100% !important;
     max-height: 100% !important;
+    width: auto !important;
+    height: auto !important;
     object-fit: contain !important;
+    display: block !important;
   }
 
   .price-tag-card.poster-style .poster-right-col {
@@ -2289,6 +2242,14 @@ body {
 
   .price-tag-card.poster-style .poster-logo-row {
     margin-bottom: 1.5mm !important;
+  }
+
+  .price-tag-card.poster-style .poster-top-logo {
+    max-width: 88% !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+    display: block !important;
   }
 
   .price-tag-card.poster-style .poster-badge-row {
@@ -2337,14 +2298,14 @@ body {
   }
 
   /* 1 Item Single Poster Print Typography */
-  .grid-landscape-1x1 .poster-top-logo { max-height: 25mm !important; }
+  .grid-landscape-1x1 .poster-top-logo { max-height: 40mm !important; }
   .grid-landscape-1x1 .poster-mrp-box { font-size: 22pt !important; padding: 1.8mm 5mm !important; }
   .grid-landscape-1x1 .poster-save-badge { font-size: 26pt !important; padding: 0 1.5mm !important; }
   .grid-landscape-1x1 .poster-title-text { font-size: calc(64pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important; }
   .grid-landscape-1x1 .poster-price-text { font-size: calc(88pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important; }
 
   /* 2 Item Poster Print Typography */
-  .grid-landscape-2x1 .poster-top-logo, .grid-landscape-1x2 .poster-top-logo { max-height: 18mm !important; }
+  .grid-landscape-2x1 .poster-top-logo, .grid-landscape-1x2 .poster-top-logo { max-height: 28mm !important; }
   .grid-landscape-2x1 .poster-mrp-box,
   .grid-landscape-1x2 .poster-mrp-box { font-size: 15pt !important; padding: 1.2mm 3.5mm !important; }
   .grid-landscape-2x1 .poster-save-badge,
@@ -2353,7 +2314,7 @@ body {
   .grid-landscape-2x1 .poster-price-text, .grid-landscape-1x2 .poster-price-text { font-size: calc(60pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important; }
 
   /* 3 Item Poster Print Typography */
-  .grid-landscape-3x1 .poster-top-logo, .grid-landscape-1x3 .poster-top-logo { max-height: 14mm !important; }
+  .grid-landscape-3x1 .poster-top-logo, .grid-landscape-1x3 .poster-top-logo { max-height: 22mm !important; }
   .grid-landscape-3x1 .poster-mrp-box,
   .grid-landscape-1x3 .poster-mrp-box { font-size: 11.5pt !important; padding: 0.9mm 2.8mm !important; }
   .grid-landscape-3x1 .poster-save-badge,
@@ -2362,21 +2323,21 @@ body {
   .grid-landscape-3x1 .poster-price-text, .grid-landscape-1x3 .poster-price-text { font-size: calc(46pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important; }
 
   /* 4 Item Poster Print Typography (Exact Reference Match) */
-  .grid-landscape-2x2 .poster-top-logo { max-height: 12mm !important; }
+  .grid-landscape-2x2 .poster-top-logo { max-height: 19.5mm !important; }
   .grid-landscape-2x2 .poster-mrp-box { font-size: 10.5pt !important; padding: 0.8mm 2.4mm !important; }
   .grid-landscape-2x2 .poster-save-badge { font-size: 13pt !important; padding: 0 0.8mm !important; }
   .grid-landscape-2x2 .poster-title-text { font-size: calc(28pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important; }
   .grid-landscape-2x2 .poster-price-text { font-size: calc(40pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important; }
 
   /* 6 Item Poster Print Typography */
-  .grid-landscape-3x2 .poster-top-logo { max-height: 9.5mm !important; }
+  .grid-landscape-3x2 .poster-top-logo { max-height: 15.5mm !important; }
   .grid-landscape-3x2 .poster-mrp-box { font-size: 8.5pt !important; padding: 0.6mm 1.8mm !important; }
   .grid-landscape-3x2 .poster-save-badge { font-size: 10.5pt !important; padding: 0 0.6mm !important; }
   .grid-landscape-3x2 .poster-title-text { font-size: calc(21pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important; }
   .grid-landscape-3x2 .poster-price-text { font-size: calc(30pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important; }
 
   /* 8 Item Poster Print Typography */
-  .grid-landscape-4x2 .poster-top-logo { max-height: 8mm !important; }
+  .grid-landscape-4x2 .poster-top-logo { max-height: 13mm !important; }
   .grid-landscape-4x2 .poster-mrp-box { font-size: 7.5pt !important; padding: 0.5mm 1.4mm !important; }
   .grid-landscape-4x2 .poster-save-badge { font-size: 9.5pt !important; padding: 0 0.5mm !important; }
   .grid-landscape-4x2 .poster-title-text { font-size: calc(16.5pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important; }

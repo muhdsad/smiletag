@@ -2531,23 +2531,24 @@ class PriceTagApp {
         }
 
         // 2. Right Section - Store Logo (BIGSAVE.PNG)
-        const logoY = y + Math.round(height * 0.04);
-        const logoMaxH = Math.round(height * 0.125);
+        const logoY = y + Math.round(height * 0.025);
+        const logoMaxH = Math.round(height * 0.195);
+        let actualLogoH = logoMaxH;
         try {
           const logoImg = await this.loadImageAsync('BIGSAVE.PNG', imgCache);
           const aspect = (logoImg.naturalWidth || logoImg.width) / (logoImg.naturalHeight || logoImg.height);
           const logoH = logoMaxH;
-          const logoW = Math.min(Math.round(logoH * aspect), Math.round(rightW * 0.65));
-          const actualH = Math.round(logoW / aspect);
+          const logoW = Math.min(Math.round(logoH * aspect), Math.round(rightW * 0.86));
+          actualLogoH = Math.round(logoW / aspect);
           const logoX = centerX - Math.round(logoW / 2);
-          ctx.drawImage(logoImg, logoX, logoY, logoW, actualH);
+          ctx.drawImage(logoImg, logoX, logoY, logoW, actualLogoH);
         } catch (e) {
           console.warn('Could not draw store logo on poster canvas:', e);
         }
 
         // 3. Right Section - Badges Row (MRP & Save Badge)
         if (hasMrp) {
-          const badgeY = y + Math.round(height * 0.19);
+          const badgeY = Math.max(y + Math.round(height * 0.23), logoY + actualLogoH + Math.round(height * 0.015));
           const badgeH = Math.round(height * 0.088);
           const mrpFontSize = Math.round(badgeH * 0.58);
           ctx.font = `900 ${mrpFontSize}px "Impact", "LocalHeavyCondensed", "Anton", "Arial Black", sans-serif`;
@@ -2631,7 +2632,7 @@ class PriceTagApp {
         }
 
         const maxTitleW = rightW - Math.round(rightW * 0.08);
-        const titleTopY = hasMrp ? y + Math.round(height * 0.32) : y + Math.round(height * 0.20);
+        const titleTopY = hasMrp ? y + Math.round(height * 0.34) : y + Math.round(height * 0.24);
         const titleBottomY = y + Math.round(height * 0.74);
         const titleAvailH = titleBottomY - titleTopY;
         const titleCenterY = titleTopY + titleAvailH / 2;
@@ -2683,14 +2684,14 @@ class PriceTagApp {
         const centerX = x + Math.round(width / 2);
 
         // 1. Store Logo (Centered in middle)
-        const logoY = y + Math.round(height * 0.08);
-        const logoMaxH = Math.round(height * 0.16);
+        const logoY = y + Math.round(height * 0.05);
+        const logoMaxH = Math.round(height * 0.24);
         let actualLogoH = logoMaxH;
         try {
           const logoImg = await this.loadImageAsync('BIGSAVE.PNG', imgCache);
           const aspect = (logoImg.naturalWidth || logoImg.width) / (logoImg.naturalHeight || logoImg.height);
           const logoH = logoMaxH;
-          const logoW = Math.min(Math.round(logoH * aspect), Math.round(width * 0.55));
+          const logoW = Math.min(Math.round(logoH * aspect), Math.round(width * 0.84));
           actualLogoH = Math.round(logoW / aspect);
           const logoX = centerX - Math.round(logoW / 2);
           ctx.drawImage(logoImg, logoX, logoY, logoW, actualLogoH);
@@ -2840,14 +2841,14 @@ class PriceTagApp {
 
       // Measure elements first to compute exact total height and center vertically
       // 1. Logo
-      const logoMaxH = hasMrp ? Math.round(height * 0.12) : Math.round(height * 0.14);
+      const logoMaxH = hasMrp ? Math.round(height * 0.195) : Math.round(height * 0.22);
       let actualLogoH = logoMaxH;
       let logoImg = null;
       let logoW = 0;
       try {
         logoImg = await this.loadImageAsync('BIGSAVE.PNG', imgCache);
         const aspect = (logoImg.naturalWidth || logoImg.width) / (logoImg.naturalHeight || logoImg.height);
-        logoW = Math.min(Math.round(logoMaxH * aspect), Math.round(width * 0.65));
+        logoW = Math.min(Math.round(logoMaxH * aspect), Math.round(width * 0.86));
         actualLogoH = Math.round(logoW / aspect);
       } catch (e) {
         console.warn('Could not load logo for canvas:', e);
@@ -2996,14 +2997,14 @@ class PriceTagApp {
     }
 
     // 1. Store Brand Logo (Permanently on top of each price tag)
-    const logoY = y + Math.round(height * 0.025);
-    const logoMaxH = hasMrp ? Math.round(height * 0.09) : Math.round(height * 0.11);
+    const logoY = y + Math.round(height * 0.02);
+    const logoMaxH = hasMrp ? Math.round(height * 0.155) : Math.round(height * 0.185);
     let actualLogoH = logoMaxH;
     try {
       const logoImg = await this.loadImageAsync('BIGSAVE.PNG', imgCache);
       const aspect = (logoImg.naturalWidth || logoImg.width) / (logoImg.naturalHeight || logoImg.height);
       const logoH = logoMaxH;
-      const logoW = Math.min(Math.round(logoH * aspect), Math.round(width * 0.54));
+      const logoW = Math.min(Math.round(logoH * aspect), Math.round(width * 0.82));
       actualLogoH = Math.round(logoW / aspect);
       const logoX = centerX - Math.round(logoW / 2);
       ctx.drawImage(logoImg, logoX, logoY, logoW, actualLogoH);
