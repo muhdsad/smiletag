@@ -1781,12 +1781,11 @@ body.is-printing .a4-page {
    Zero @page margin + internal safe padding avoids mobile
    Chrome/Safari double-margin clipping & half-sheet PDFs
    ========================================================= */
-@media print {
-  @page {
-    size: A4;
-    margin: 0;
-  }
+@page {
+  margin: 0;
+}
 
+@media print {
   html, body {
     display: block !important;
     width: 100% !important;
@@ -1838,9 +1837,9 @@ body.is-printing .a4-page {
     display: flex !important;
     flex-direction: column !important;
     position: relative !important;
-    width: 100% !important;
-    max-width: 210mm !important;
-    height: calc(100vh - 0.5mm) !important;
+    width: 210mm !important;
+    max-width: 100% !important;
+    height: 296.5mm !important;
     max-height: 296.5mm !important;
     padding: 4mm !important;
     margin: 0 auto !important;
@@ -1869,9 +1868,9 @@ body.is-printing .a4-page {
   }
 
   .a4-page.landscape {
-    width: 100% !important;
+    width: 297mm !important;
     max-width: 297mm !important;
-    height: calc(100vh - 0.5mm) !important;
+    height: 209.5mm !important;
     max-height: 209.5mm !important;
     padding: 4mm !important;
   }
@@ -2386,6 +2385,36 @@ body.is-printing .a4-page {
   .grid-landscape-4x2 .poster-save-badge { font-size: 9.5pt !important; padding: 0 0.5mm !important; }
   .grid-landscape-4x2 .poster-title-text { font-size: calc(16.5pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important; }
   .grid-landscape-4x2 .poster-price-text { font-size: calc(24pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important; }
+
+  /* Mobile Full-Page Print (Rotate 90° onto Portrait A4):
+     When enabled (default on mobile OSes), rotates landscape grids 90° clockwise to fill
+     the entire 210mm x 297mm portrait A4 sheet at true 1:1 landscape scale instead of shrinking
+     to half a portrait page on AirPrint / Android Print Service. */
+  body.print-rotate-landscape .a4-page.landscape {
+    display: block !important;
+    position: relative !important;
+    width: 210mm !important;
+    max-width: 210mm !important;
+    height: 296.5mm !important;
+    max-height: 296.5mm !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    overflow: hidden !important;
+    transform: none !important;
+  }
+
+  body.print-rotate-landscape .a4-page.landscape > .a4-grid {
+    position: absolute !important;
+    top: 0 !important;
+    left: 210mm !important;
+    width: 296.5mm !important;
+    height: 210mm !important;
+    padding: 4mm !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    transform-origin: top left !important;
+    transform: rotate(90deg) !important;
+  }
 }
 
 /* =========================================================
@@ -2635,3 +2664,4 @@ body.is-printing .a4-page {
     gap: 16px;
   }
 }
+

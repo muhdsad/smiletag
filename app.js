@@ -77,6 +77,7 @@ function colLetterToIndex(colStr) {
 
 class PriceTagApp {
   constructor() {
+    const isMobileOS = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
     this.tags = [];
     this.settings = {
       storeName: 'SMILE',
@@ -84,6 +85,7 @@ class PriceTagApp {
       grid: '4x5',
       zoom: 65,
       showCutGuides: true,
+      rotateLandscapePrint: isMobileOS,
       globalFontScale: 135,
       globalTitleSize: 100,
       globalPriceSize: 100,
@@ -144,6 +146,8 @@ class PriceTagApp {
     // View Controls
     this.elA4Stage = document.getElementById('a4Stage');
     this.elCutGuidesToggle = document.getElementById('cutGuidesToggle');
+    this.elRotatePrintToggle = document.getElementById('rotatePrintToggle');
+    this.elRotatePrintWrapper = document.getElementById('rotatePrintWrapper');
     this.elZoomSlider = document.getElementById('zoomSlider');
     this.elZoomVal = document.getElementById('zoomVal');
     this.elBtnZoomFit = document.getElementById('btnZoomFit');
@@ -327,6 +331,15 @@ class PriceTagApp {
       this.settings.showCutGuides = this.elCutGuidesToggle.checked;
       this.renderA4Sheets();
     });
+
+    if (this.elRotatePrintToggle) {
+      this.elRotatePrintToggle.addEventListener('change', () => {
+        this.settings.rotateLandscapePrint = this.elRotatePrintToggle.checked;
+        this.saveToStorage();
+        const config = this.getGridConfig();
+        this.updatePrintOrientationStyle(config.orientation === 'landscape');
+      });
+    }
 
     this.elZoomSlider.addEventListener('input', () => {
       this.settings.zoom = parseInt(this.elZoomSlider.value, 10);
@@ -794,6 +807,9 @@ class PriceTagApp {
     }
     if (this.elImageDisplayToggle) {
       this.elImageDisplayToggle.value = this.settings.imageDisplay || 'show';
+    }
+    if (this.elRotatePrintToggle) {
+      this.elRotatePrintToggle.checked = Boolean(this.settings.rotateLandscapePrint);
     }
   }
 
@@ -2064,7 +2080,19 @@ class PriceTagApp {
       printStyleEl.id = 'printOrientationStyle';
       document.head.appendChild(printStyleEl);
     }
-    printStyleEl.textContent = `@media print { @page { size: A4 ${isLandscape ? 'landscape' : 'portrait'}; margin: 0; } }`;
+    const rotateOnPortrait = isLandscape && Boolean(this.settings.rotateLandscapePrint);
+    document.body.classList.toggle('print-rotate-landscape', rotateOnPortrait);
+    if (this.elRotatePrintWrapper) {
+      this.elRotatePrintWrapper.style.display = isLandscape ? 'inline-flex' : 'none';
+    }
+    // Keep @page at top level (not nested in @media print) for full CSS Paged Media compliance
+    // across Android Chrome and iOS Safari print engines.
+    // When "Mobile Full-Page Print (Rotate 90°)" is enabled on a landscape layout, output
+    // Portrait A4 with the grid rotated 90° so printers/AirPrint that ignore landscape @page
+    // still print a full-size, unclipped A4 sheet instead of shrinking to half a portrait page.
+    printStyleEl.textContent = (isLandscape && !rotateOnPortrait)
+      ? `@page { size: A4 landscape; margin: 0; }`
+      : `@page { size: A4 portrait; margin: 0; }`;
   }
 
   prepareForPrint() {
@@ -2081,6 +2109,10 @@ class PriceTagApp {
       page.style.marginLeft = '';
       page.style.marginRight = '';
     });
+    // Flush layout synchronously so mobile print snapshots never keep stale preview scaling
+    if (this.elA4Stage) {
+      void this.elA4Stage.offsetHeight;
+    }
   }
 
   restoreAfterPrint() {
