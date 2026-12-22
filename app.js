@@ -241,10 +241,24 @@ class PriceTagApp {
       });
     });
 
-    // Window resize listener to keep A4 sheet fitted to window
+    // Window resize & mobile orientation change listeners to keep A4 sheet fitted
     window.addEventListener('resize', () => {
-      this.fitA4Zoom();
+      if (!document.body.classList.contains('is-printing')) {
+        this.fitA4Zoom();
+      }
     });
+
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        if (!document.body.classList.contains('is-printing')) {
+          this.fitA4Zoom();
+        }
+      }, 200);
+    });
+
+    // Ensure mobile print / Save as PDF never inherits inline zoom/negative margins
+    window.addEventListener('beforeprint', () => this.prepareForPrint());
+    window.addEventListener('afterprint', () => this.restoreAfterPrint());
 
     // Global Settings
     this.elGlobalStoreName.addEventListener('input', () => {
@@ -265,6 +279,7 @@ class PriceTagApp {
       this.settings.grid = this.elGridPreset.value;
       this.saveToStorage();
       this.renderA4Sheets();
+      this.fitA4Zoom();
     });
 
     if (this.elGlobalFontScale) {
@@ -325,7 +340,7 @@ class PriceTagApp {
 
     // Action Buttons
     this.elBtnPrint.addEventListener('click', () => {
-      window.print();
+      this.printSheets();
     });
 
     if (this.elBtnDownloadA4Sheet) {
@@ -662,7 +677,7 @@ class PriceTagApp {
     window.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
         e.preventDefault();
-        window.print();
+        this.printSheets();
       }
     });
   }
@@ -1690,14 +1705,10 @@ class PriceTagApp {
     this.elTotalPagesNum.textContent = numPages;
     this.totalPages = numPages;
 
-    // Update dynamic print orientation stylesheet so browser print dialog matches sheet layout
-    let printStyleEl = document.getElementById('printOrientationStyle');
-    if (!printStyleEl) {
-      printStyleEl = document.createElement('style');
-      printStyleEl.id = 'printOrientationStyle';
-      document.head.appendChild(printStyleEl);
-    }
-    printStyleEl.textContent = `@media print { @page { size: A4 ${isLandscape ? 'landscape' : 'portrait'}; margin: 4mm; } }`;
+    // Update dynamic print orientation stylesheet so browser print / Save as PDF matches sheet layout.
+    // Use margin: 0 on @page and handle safe 4mm padding inside .a4-page so mobile print services
+    // never double-apply margins and clip/split the landscape sheet in half.
+    this.updatePrintOrientationStyle(isLandscape);
 
     if (this.elBtnDownloadA4Text) {
       this.elBtnDownloadA4Text.textContent = numPages > 1 
@@ -2046,7 +2057,44 @@ class PriceTagApp {
     return card;
   }
 
+  updatePrintOrientationStyle(isLandscape) {
+    let printStyleEl = document.getElementById('printOrientationStyle');
+    if (!printStyleEl) {
+      printStyleEl = document.createElement('style');
+      printStyleEl.id = 'printOrientationStyle';
+      document.head.appendChild(printStyleEl);
+    }
+    printStyleEl.textContent = `@media print { @page { size: A4 ${isLandscape ? 'landscape' : 'portrait'}; margin: 0; } }`;
+  }
+
+  prepareForPrint() {
+    const config = this.getGridConfig();
+    const isLandscape = config.orientation === 'landscape';
+    this.updatePrintOrientationStyle(isLandscape);
+    document.body.classList.add('is-printing');
+    window.scrollTo(0, 0);
+    document.querySelectorAll('.a4-page').forEach(page => {
+      page.style.transform = '';
+      page.style.zoom = '';
+      page.style.marginTop = '';
+      page.style.marginBottom = '';
+      page.style.marginLeft = '';
+      page.style.marginRight = '';
+    });
+  }
+
+  restoreAfterPrint() {
+    document.body.classList.remove('is-printing');
+    this.applyA4Zoom();
+  }
+
+  printSheets() {
+    this.prepareForPrint();
+    window.print();
+  }
+
   applyA4Zoom() {
+    if (document.body.classList.contains('is-printing')) return;
     const config = this.getGridConfig();
     const isLandscape = config.orientation === 'landscape';
     const scale = this.settings.zoom / 100;
@@ -2066,20 +2114,23 @@ class PriceTagApp {
   }
 
   fitA4Zoom() {
-    if (!this.elA4Stage) return;
+    if (!this.elA4Stage || document.body.classList.contains('is-printing')) return;
     const config = this.getGridConfig();
     const isLandscape = config.orientation === 'landscape';
+    const isMobile = window.innerWidth <= 768;
+    const padX = isMobile ? 16 : 40;
+    const padY = isMobile ? 24 : 60;
     const stageRect = this.elA4Stage.getBoundingClientRect();
-    const stageWidth = Math.max(180, (stageRect.width || this.elA4Stage.clientWidth || window.innerWidth) - 40);
-    const stageHeight = Math.max(200, (stageRect.height || this.elA4Stage.clientHeight || (window.innerHeight - 200)) - 60);
+    const stageWidth = Math.max(180, (stageRect.width || this.elA4Stage.clientWidth || window.innerWidth) - padX);
+    const stageHeight = Math.max(200, (stageRect.height || this.elA4Stage.clientHeight || (window.innerHeight - 200)) - padY);
     const a4PxWidth = isLandscape ? 1123 : 794;   // 297mm vs 210mm at 96 DPI
     const a4PxHeight = isLandscape ? 794 : 1123;  // 210mm vs 297mm at 96 DPI
 
     const zoomW = (stageWidth / a4PxWidth) * 100;
     const zoomH = (stageHeight / a4PxHeight) * 100;
 
-    // Scale so the full sheet (all rows and columns) fits entirely on the user's screen
-    let targetZoom = Math.floor(Math.min(zoomW, zoomH));
+    // On mobile phones, prioritize fitting the full width so landscape sheets stay readable & centered
+    let targetZoom = Math.floor(isMobile ? zoomW : Math.min(zoomW, zoomH));
     targetZoom = Math.max(20, Math.min(100, targetZoom));
 
     this.settings.zoom = targetZoom;
