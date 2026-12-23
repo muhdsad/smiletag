@@ -77,7 +77,8 @@ function colLetterToIndex(colStr) {
 
 class PriceTagApp {
   constructor() {
-    const isMobileOS = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+    const isMobileOrTablet = this.detectMobileOrTabletOS();
+    this.isMobileOrTabletOS = isMobileOrTablet;
     this.tags = [];
     this.settings = {
       storeName: 'SMILE',
@@ -85,7 +86,8 @@ class PriceTagApp {
       grid: '4x5',
       zoom: 65,
       showCutGuides: true,
-      rotateLandscapePrint: isMobileOS,
+      rotateLandscapePrint: isMobileOrTablet,
+      rotateLandscapePrintUserSet: false,
       globalFontScale: 135,
       globalTitleSize: 100,
       globalPriceSize: 100,
@@ -114,6 +116,10 @@ class PriceTagApp {
     this.elMrpBadgeToggle = document.getElementById('mrpBadgeToggle');
     this.elImageDisplayToggle = document.getElementById('imageDisplayToggle');
     this.elBtnPrint = document.getElementById('btnPrint');
+    this.elBtnSavePDF = document.getElementById('btnSavePDF');
+    this.elBtnSavePDFText = document.getElementById('btnSavePDFText');
+    this.elBtnSheetSavePDF = document.getElementById('btnSheetSavePDF');
+    this.elBtnSheetSavePDFText = document.getElementById('btnSheetSavePDFText');
     this.elBtnDownloadA4Sheet = document.getElementById('btnDownloadA4Sheet');
     this.elBtnDownloadA4Text = document.getElementById('btnDownloadA4Text');
     this.elBtnSheetDownloadA4PNG = document.getElementById('btnSheetDownloadA4PNG');
@@ -335,6 +341,7 @@ class PriceTagApp {
     if (this.elRotatePrintToggle) {
       this.elRotatePrintToggle.addEventListener('change', () => {
         this.settings.rotateLandscapePrint = this.elRotatePrintToggle.checked;
+        this.settings.rotateLandscapePrintUserSet = true;
         this.saveToStorage();
         const config = this.getGridConfig();
         this.updatePrintOrientationStyle(config.orientation === 'landscape');
@@ -355,6 +362,18 @@ class PriceTagApp {
     this.elBtnPrint.addEventListener('click', () => {
       this.printSheets();
     });
+
+    if (this.elBtnSavePDF) {
+      this.elBtnSavePDF.addEventListener('click', () => {
+        this.saveAsPDF();
+      });
+    }
+
+    if (this.elBtnSheetSavePDF) {
+      this.elBtnSheetSavePDF.addEventListener('click', () => {
+        this.saveAsPDF();
+      });
+    }
 
     if (this.elBtnDownloadA4Sheet) {
       this.elBtnDownloadA4Sheet.addEventListener('click', () => {
@@ -749,6 +768,13 @@ class PriceTagApp {
         if (parsed.tags && parsed.tags.length > 0) {
           this.tags = parsed.tags;
           if (parsed.settings) Object.assign(this.settings, parsed.settings);
+
+          // Older sessions on tablets (iPadOS 13+ / Android Desktop mode) auto-saved
+          // rotateLandscapePrint: false before tablet detection existed. Upgrade once
+          // unless the user explicitly toggled the checkbox themselves.
+          if (this.isMobileOrTabletOS && !this.settings.rotateLandscapePrintUserSet) {
+            this.settings.rotateLandscapePrint = true;
+          }
 
           // Always enable auto badge mode so MRP and Saving badges are visible
           this.settings.mrpBadgeMode = 'auto';
@@ -1732,6 +1758,18 @@ class PriceTagApp {
         : `Download A4 ${isLandscape ? 'Landscape ' : ''}Sheet`;
     }
 
+    if (this.elBtnSavePDFText) {
+      this.elBtnSavePDFText.textContent = numPages > 1
+        ? `Save as PDF (${numPages})`
+        : 'Save as PDF';
+    }
+
+    if (this.elBtnSheetSavePDFText) {
+      this.elBtnSheetSavePDFText.textContent = numPages > 1
+        ? `Save PDF (${numPages} Pages)`
+        : 'Save as PDF';
+    }
+
     if (this.elSheetDownloadAllWrapper) {
       this.elSheetDownloadAllWrapper.style.display = numPages > 1 ? 'inline-flex' : 'none';
       if (this.elBtnSheetDownloadAllText) {
@@ -2071,6 +2109,22 @@ class PriceTagApp {
     });
 
     return card;
+  }
+
+  detectMobileOrTabletOS() {
+    const ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle|PlayBook/i.test(ua)) {
+      return true;
+    }
+    // iPadOS 13+ reports Macintosh in userAgent, so detect via touch points
+    const isIPadOS = navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1;
+    if (isIPadOS) {
+      return true;
+    }
+    // Android / Linux tablets in "Desktop site" mode report Linux/X11 with a coarse touch pointer
+    const hasCoarsePointer = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const isTouchDesktopMask = hasCoarsePointer && (navigator.maxTouchPoints || 0) > 0 && /Linux|X11|Macintosh/i.test(ua);
+    return isTouchDesktopMask;
   }
 
   updatePrintOrientationStyle(isLandscape) {
@@ -3176,7 +3230,7 @@ class PriceTagApp {
     // 4. Middle Product Image (Cleanly contained in middle area between title and price)
     const priceCenterY = y + Math.round(height * 0.915);
     let priceFontSize = Math.round(height * 0.078 * ((tag.priceSize || 100) / 100) * (globalBoost / 1.15));
-    const unitFontSize = Math.round(priceFontSize * 0.70);
+    let unitFontSize = Math.round(priceFontSize * 0.70);
     const priceStr = `${this.settings.currency}${offerVal}`;
 
     if (hasImage) {
@@ -3293,7 +3347,7 @@ class PriceTagApp {
     this.notify(`Downloaded ${link.download}!`, 'success');
   }
 
-  async exportA4SheetAsPNG(pageIdx = 0, totalPages = 1) {
+  async renderA4SheetCanvas(pageIdx = 0, totalPages = 1) {
     if (document.fonts) {
       try {
         await document.fonts.ready;
@@ -3391,6 +3445,12 @@ class PriceTagApp {
     ctx.fillText(`${this.settings.storeName} Supermarket | A4 ${isLandscape ? 'Landscape' : 'Portrait'} Sheet (${pageIdx + 1} of ${totalPages}) | ${config.cols}x${config.rows} Grid (${perPage} Tags) | 300 DPI Print Quality`, a4W - marginX, a4H - 24);
     ctx.restore();
 
+    return { canvas, isLandscape, width: a4W, height: a4H };
+  }
+
+  async exportA4SheetAsPNG(pageIdx = 0, totalPages = 1) {
+    const { canvas, isLandscape } = await this.renderA4SheetCanvas(pageIdx, totalPages);
+
     const orientationSlug = isLandscape ? 'landscape_' : '';
     const fileName = totalPages > 1 
       ? `pricetags_a4_${orientationSlug}sheet_${pageIdx + 1}_of_${totalPages}.png`
@@ -3398,6 +3458,8 @@ class PriceTagApp {
 
     return new Promise((resolve) => {
       canvas.toBlob((blob) => {
+        canvas.width = 0;
+        canvas.height = 0;
         if (!blob) {
           resolve(false);
           return;
@@ -3415,6 +3477,177 @@ class PriceTagApp {
         }, 400);
       }, 'image/png');
     });
+  }
+
+  dataUrlToUint8Array(dataUrl) {
+    const base64 = dataUrl.split(',')[1];
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  /**
+   * Builds a spec-compliant multi-page PDF 1.4 Blob directly from JPEG pages
+   * with zero external dependencies. Each page uses exact A4 dimensions in PDF points
+   * (595.28 x 841.89 pt portrait or 841.89 x 595.28 pt landscape) filled 100% edge-to-edge.
+   */
+  buildPDFBlobFromJPEGs(pages) {
+    const encoder = new TextEncoder();
+    const chunks = [];
+    const offsets = [0]; // index 0 reserved for free object 0
+    let byteOffset = 0;
+
+    const pushBytes = (bytes) => {
+      chunks.push(bytes);
+      byteOffset += bytes.length;
+    };
+    const pushText = (text) => {
+      pushBytes(encoder.encode(text));
+    };
+
+    // PDF 1.4 Header + binary marker bytes
+    pushBytes(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+
+    const numPages = pages.length;
+    const kidsRefs = [];
+    for (let i = 0; i < numPages; i++) {
+      kidsRefs.push(`${3 + i * 3} 0 R`);
+    }
+
+    // Object 1: Catalog
+    offsets.push(byteOffset);
+    pushText(`1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`);
+
+    // Object 2: Pages tree
+    offsets.push(byteOffset);
+    pushText(`2 0 obj\n<< /Type /Pages /Kids [ ${kidsRefs.join(' ')} ] /Count ${numPages} >>\nendobj\n`);
+
+    // Objects per page: Page, Content stream, Image XObject
+    for (let i = 0; i < numPages; i++) {
+      const page = pages[i];
+      const pageObjNum = 3 + i * 3;
+      const contentObjNum = pageObjNum + 1;
+      const imageObjNum = pageObjNum + 2;
+
+      const pdfW = page.isLandscape ? 841.89 : 595.28;
+      const pdfH = page.isLandscape ? 595.28 : 841.89;
+      const contentStream = `q\n${pdfW.toFixed(2)} 0 0 ${pdfH.toFixed(2)} 0 0 cm\n/Im0 Do\nQ\n`;
+      const contentBytes = encoder.encode(contentStream);
+
+      // Page object
+      offsets.push(byteOffset);
+      pushText(
+        `${pageObjNum} 0 obj\n` +
+        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pdfW.toFixed(2)} ${pdfH.toFixed(2)}] ` +
+        `/Resources << /XObject << /Im0 ${imageObjNum} 0 R >> >> /Contents ${contentObjNum} 0 R >>\n` +
+        `endobj\n`
+      );
+
+      // Content stream object
+      offsets.push(byteOffset);
+      pushText(`${contentObjNum} 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);
+      pushBytes(contentBytes);
+      pushText(`endstream\nendobj\n`);
+
+      // Image XObject (JPEG /DCTDecode)
+      offsets.push(byteOffset);
+      pushText(
+        `${imageObjNum} 0 obj\n` +
+        `<< /Type /XObject /Subtype /Image /Width ${page.width} /Height ${page.height} ` +
+        `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${page.jpegBytes.length} >>\n` +
+        `stream\n`
+      );
+      pushBytes(page.jpegBytes);
+      pushText(`\nendstream\nendobj\n`);
+    }
+
+    // Cross-reference table
+    const xrefOffset = byteOffset;
+    const totalObjects = offsets.length; // includes object 0
+    pushText(`xref\n0 ${totalObjects}\n`);
+    pushText(`0000000000 65535 f \n`);
+    for (let i = 1; i < totalObjects; i++) {
+      const padded = String(offsets[i]).padStart(10, '0');
+      pushText(`${padded} 00000 n \n`);
+    }
+
+    pushText(`trailer\n<< /Size ${totalObjects} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
+
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
+  async saveAsPDF() {
+    if (this._isGeneratingPDF) return;
+    this._isGeneratingPDF = true;
+
+    const config = this.getGridConfig();
+    const isLandscape = config.orientation === 'landscape';
+    const perPage = config.perPage;
+    const numPages = Math.max(1, Math.ceil(this.tags.length / perPage));
+    const prevHeaderLabel = this.elBtnSavePDFText ? this.elBtnSavePDFText.textContent : 'Save as PDF';
+    const prevSheetLabel = this.elBtnSheetSavePDFText ? this.elBtnSheetSavePDFText.textContent : 'Save as PDF';
+
+    if (this.elBtnSavePDF) this.elBtnSavePDF.disabled = true;
+    if (this.elBtnSheetSavePDF) this.elBtnSheetSavePDF.disabled = true;
+    if (this.elBtnSavePDFText) this.elBtnSavePDFText.textContent = 'Creating PDF...';
+    if (this.elBtnSheetSavePDFText) this.elBtnSheetSavePDFText.textContent = 'Creating PDF...';
+
+    try {
+      const pdfPages = [];
+      for (let p = 0; p < numPages; p++) {
+        this.notify(
+          numPages > 1
+            ? `Building full-page A4 ${isLandscape ? 'Landscape ' : 'Portrait '}PDF (Page ${p + 1} of ${numPages})...`
+            : `Building full-page A4 ${isLandscape ? 'Landscape ' : 'Portrait '}PDF...`,
+          'info'
+        );
+
+        const { canvas, width, height } = await this.renderA4SheetCanvas(p, numPages);
+        const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        // Release high-DPI canvas buffer immediately to keep tablet RAM usage low
+        canvas.width = 0;
+        canvas.height = 0;
+
+        pdfPages.push({
+          jpegBytes: this.dataUrlToUint8Array(jpegDataUrl),
+          width,
+          height,
+          isLandscape
+        });
+      }
+
+      const pdfBlob = this.buildPDFBlobFromJPEGs(pdfPages);
+      const orientationSlug = isLandscape ? 'landscape' : 'portrait';
+      const fileName = numPages > 1
+        ? `pricetags_a4_${orientationSlug}_${numPages}_pages.pdf`
+        : `pricetags_a4_${orientationSlug}.pdf`;
+
+      const url = URL.createObjectURL(pdfBlob);
+      const link = document.createElement('a');
+      link.download = fileName;
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+      this.notify(
+        `Saved ${fileName} (Full-page A4 ${isLandscape ? 'Landscape' : 'Portrait'}, ${numPages} page${numPages > 1 ? 's' : ''})!`,
+        'success'
+      );
+    } catch (err) {
+      console.error('Save as PDF failed:', err);
+      this.notify('Could not generate PDF. Please check product images and try again.', 'warning');
+    } finally {
+      this._isGeneratingPDF = false;
+      if (this.elBtnSavePDF) this.elBtnSavePDF.disabled = false;
+      if (this.elBtnSheetSavePDF) this.elBtnSheetSavePDF.disabled = false;
+      if (this.elBtnSavePDFText) this.elBtnSavePDFText.textContent = prevHeaderLabel;
+      if (this.elBtnSheetSavePDFText) this.elBtnSheetSavePDFText.textContent = prevSheetLabel;
+    }
   }
 
   async downloadAllA4Sheets() {

@@ -168,6 +168,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 /* =========================================================
@@ -215,6 +216,28 @@ body {
 
 .btn-accent:hover {
   background-color: #0369a1 !important;
+}
+
+.btn-pdf {
+  background-color: #ea580c !important;
+  color: #ffffff !important;
+  border: 1px solid #f97316 !important;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(234, 88, 12, 0.35);
+}
+
+.btn-pdf:hover:not(:disabled) {
+  background-color: #c2410c !important;
+  border-color: #ea580c !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(234, 88, 12, 0.5);
+}
+
+.btn-pdf:disabled,
+.btn-success:disabled {
+  opacity: 0.7;
+  cursor: wait;
+  transform: none;
 }
 
 .btn-success {
@@ -2386,17 +2409,19 @@ body.is-printing .a4-page {
   .grid-landscape-4x2 .poster-title-text { font-size: calc(16.5pt * var(--font-title-mult, 1.2) * var(--title-shrink, 1)) !important; }
   .grid-landscape-4x2 .poster-price-text { font-size: calc(24pt * var(--font-price-mult, 1.2) * var(--price-shrink, 1)) !important; }
 
-  /* Mobile Full-Page Print (Rotate 90° onto Portrait A4):
-     When enabled (default on mobile OSes), rotates landscape grids 90° clockwise to fill
+  /* Mobile/Tablet Full-Page Print (Rotate 90° onto Portrait A4):
+     When enabled (default on mobile & tablet OSes), rotates landscape grids 90° clockwise to fill
      the entire 210mm x 297mm portrait A4 sheet at true 1:1 landscape scale instead of shrinking
-     to half a portrait page on AirPrint / Android Print Service. */
+     to half a portrait page on AirPrint / Android / Tablet Print Service. */
   body.print-rotate-landscape .a4-page.landscape {
     display: block !important;
     position: relative !important;
     width: 210mm !important;
     max-width: 210mm !important;
+    min-width: 210mm !important;
     height: 296.5mm !important;
     max-height: 296.5mm !important;
+    min-height: 296.5mm !important;
     padding: 0 !important;
     margin: 0 auto !important;
     overflow: hidden !important;
@@ -2407,8 +2432,12 @@ body.is-printing .a4-page {
     position: absolute !important;
     top: 0 !important;
     left: 210mm !important;
+    right: auto !important;
+    bottom: auto !important;
     width: 296.5mm !important;
+    max-width: none !important;
     height: 210mm !important;
+    max-height: none !important;
     padding: 4mm !important;
     margin: 0 !important;
     box-sizing: border-box !important;
@@ -2446,6 +2475,13 @@ body.is-printing .a4-page {
   }
 }
 
+@media (pointer: coarse) {
+  .header-actions .btn,
+  .sheet-viewport-controls .btn {
+    min-block-size: 44px;
+  }
+}
+
 @media (max-width: 768px) {
   .top-header {
     padding: 12px 14px;
@@ -2480,7 +2516,8 @@ body.is-printing .a4-page {
     gap: 10px;
   }
 
-  #btnDownloadA4Sheet {
+  #btnDownloadA4Sheet,
+  #btnDownloadPNG {
     grid-column: 1 / -1;
   }
 
